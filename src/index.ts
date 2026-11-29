@@ -64,6 +64,7 @@ export default function (pi: ExtensionAPI) {
 			const entries = ctx.sessionManager.getEntries().map(toTreeEntry);
 			completionsCache = entries
 				.filter(isDeletableMessage)
+				.reverse() // newest ids first: recent messages are the usual targets
 				.map((entry) => ({
 					value: entry.id,
 					label: singleLine(entryPreview(entry), 40),
@@ -150,10 +151,18 @@ async function run(args: string, ctx: CommandCtx): Promise<void> {
 			);
 			return;
 		}
-		const options = deletable.map((entry, index) => describeEntry(entry, index + 1, branchIds.has(entry.id)));
-		const chosen = await ctx.ui.select("Delete which message? (everything after it is deleted too)", options);
+		// Newest first: the picker's cursor starts at the top, so the list begins
+		// at the latest message and scrolls up toward older ones. Numbering stays
+		// chronological (oldest = #1) so the numbers still read as positions in
+		// the conversation.
+		const ordered = [...deletable].reverse();
+		const options = ordered.map((entry, position) => {
+			const chronologicalIndex = deletable.length - position;
+			return describeEntry(entry, chronologicalIndex, branchIds.has(entry.id));
+		});
+		const chosen = await ctx.ui.select("Delete which message? (newest first; everything after it is deleted too)", options);
 		if (!chosen) return;
-		target = deletable[options.indexOf(chosen)];
+		target = ordered[options.indexOf(chosen)];
 	}
 	if (!target) {
 		ctx.ui.notify("No message selected.", "info");

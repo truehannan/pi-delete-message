@@ -135,17 +135,30 @@ function buildLinearSession(dir: string) {
 	return { sm, u2, a3 };
 }
 
-test("command flow: picker selection, confirm, rewrite, reload, settle", async () => {
+test("command flow: picker starts at the newest message, numbering stays chronological", async () => {
 	const dir = tempDir();
 	try {
 		const { sm, u2, a3 } = buildLinearSession(dir);
 		const file = sm.getSessionFile()!;
+		let seenOptions: string[] = [];
 		const fake = setupFakePi({
 			sm,
-			pick: (_title, options) => options.find((o) => o.includes(`(${u2})`)),
+			pick: (_title, options) => {
+				seenOptions = options;
+				return options.find((o) => o.includes(`(${u2})`));
+			},
 		});
 
 		await fake.handler("", fake.makeCtx(sm));
+
+		// newest first: the very first option is the last message of the session
+		assert.equal(seenOptions.length, 6);
+		assert.ok(seenOptions[0]!.includes(`(${a3})`), `first option was: ${seenOptions[0]}`);
+		// numbering stays chronological: #6 (newest) down to #1 (oldest)
+		assert.ok(seenOptions[0]!.startsWith("#6 "), `first option was: ${seenOptions[0]}`);
+		assert.ok(seenOptions[5]!.startsWith("#1 "), `last option was: ${seenOptions[5]}`);
+
+		// and the rest of the flow still works end to end
 
 		// file rewritten: u2 + descendants gone
 		const ids = readFileSync(file, "utf8")
@@ -162,7 +175,6 @@ test("command flow: picker selection, confirm, rewrite, reload, settle", async (
 		const last = fake.notifications[fake.notifications.length - 1]!;
 		assert.ok(last.message.startsWith("Deleted 4 entries"), `got: ${last.message}`);
 		assert.ok(last.message.includes("Backup:"));
-		void a3;
 	} finally {
 		cleanup(dir);
 	}

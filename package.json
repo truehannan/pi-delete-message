@@ -1,6 +1,6 @@
 {
   "name": "pi-delete-message",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Pi extension: /delete-message removes a message, the whole conversation after it, and its model context from the session tree",
   "type": "module",
   "keywords": ["pi-package"],

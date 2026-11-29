@@ -43,6 +43,9 @@ In an interactive pi session:
 
 - The picker lists user, assistant and extension messages with previews, ids,
   and an `[other branch]` marker for messages that are not on the active branch.
+  It starts at the **latest** message and scrolls up toward older ones, so long
+  sessions don't need endless scrolling; the `#N` numbering stays chronological
+  (#1 = oldest).
 - A confirmation dialog shows how many entries will be removed before anything
   is written.
 - Without a UI (`-p` print mode, JSON mode), the picker/confirm are skipped:
