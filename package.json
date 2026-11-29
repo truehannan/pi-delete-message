@@ -1,0 +1,21 @@
+{
+  "name": "pi-delete-message",
+  "version": "0.1.0",
+  "description": "Pi extension: /delete-message removes a message, the whole conversation after it, and its model context from the session tree",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/core.test.ts test/integration.test.ts test/extension.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.5.2",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.2"
+  }
+}
