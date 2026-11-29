@@ -68,24 +68,35 @@ In an interactive pi session:
 
 ## Install
 
-Global (all projects):
+As a pi package (recommended — managed, updatable, no manual copying):
 
 ```bash
-git clone <this-repo> ~/.pi/agent/extensions/pi-delete-message
+pi install git:github.com/truehannan/pi-delete-message
 ```
 
-or project-local:
+- Global by default (written to `~/.pi/agent/settings.json`).
+- Add `--local` / `-l` to install into the current project's `.pi/settings.json`
+  (loads after project trust).
+- Update later with `pi update --extensions` (or `pi update git:github.com/truehannan/pi-delete-message`).
+- Remove with `pi remove git:github.com/truehannan/pi-delete-message`.
+
+Or the manual way — symlink/clone straight into the extensions directory:
 
 ```bash
-git clone <this-repo> .pi/extensions/pi-delete-message
+git clone https://github.com/truehannan/pi-delete-message ~/.pi/agent/extensions/pi-delete-message
+# or, project-local:
+git clone https://github.com/truehannan/pi-delete-message .pi/extensions/pi-delete-message
 ```
 
-Restart pi (or run `/reload`). No build step or dependencies — the extension
-runs from TypeScript via jiti. For quick tests without installing:
+Try it once without installing anything:
 
 ```bash
-pi -e /path/to/pi-delete-message/src/index.ts
+pi -e git:github.com/truehannan/pi-delete-message
 ```
+
+Restart pi (or run `/reload`) after installing. No build step and no runtime
+dependencies — the extension runs from TypeScript via jiti (`npm install` is
+only needed for running the tests).
 
 ## Development
 
